@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<title>Есть предложение ✨</title>
+<meta property="og:title" content="Есть предложение ✨">
+<meta property="og:description" content="Заполняется за минуту">
+<style>
+  :root {
+    --bg: #07060f; --card: rgba(20, 16, 40, .66); --line: rgba(255,255,255,.12);
+    --text: #f5f2ff; --muted: #aaa3cc; --acc: #8b5cf6; --acc2: #22d3ee; --acc3: #f472b6;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  input, textarea { user-select: text; -webkit-user-select: text; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+
+  canvas.layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #sky { z-index: 0; } #fx { z-index: 20; }
+  .aurora { position: fixed; inset: -25%; z-index: 0; pointer-events: none; filter: blur(70px); opacity: .5;
+    background: radial-gradient(40% 30% at 30% 30%, #7c3aed, transparent 70%),
+                radial-gradient(35% 25% at 70% 60%, #0891b2, transparent 70%),
+                radial-gradient(30% 20% at 50% 90%, #db2777, transparent 70%);
+    animation: drift 16s ease-in-out infinite alternate; }
+  @keyframes drift { to { transform: translate(5%, -4%) rotate(10deg) scale(1.1); } }
+
+  /* эквалайзер внизу — «пульс» рейва */
+  .eq { position: fixed; left: 0; right: 0; bottom: 0; height: 70px; z-index: 0; display: flex; align-items: flex-end;
+    gap: 3px; padding: 0 3px; opacity: .35; pointer-events: none; }
+  .eq i { flex: 1; background: linear-gradient(to top, var(--acc), var(--acc2)); border-radius: 3px 3px 0 0;
+    height: 10%; animation: bar 1s ease-in-out infinite alternate; transform-origin: bottom; }
+  @keyframes bar { to { height: 100%; } }
+  body.boost .eq i { animation-duration: .35s !important; }
+  body.boost .eq { opacity: .6; }
+
+  main { position: relative; z-index: 1; height: 100%; display: grid; place-items: center; padding: 20px; }
+  .wrap { width: min(440px, 100%); perspective: 900px; }
+  .screen { display: none; background: var(--card); border: 1px solid var(--line); border-radius: 26px;
+    padding: 28px 22px 24px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    box-shadow: 0 24px 70px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.08); text-align: center;
+    transform-style: preserve-3d; will-change: transform; }
+  .screen.on { display: block; animation: enter .6s cubic-bezier(.2,1.4,.4,1) both; }
+  .screen.out { display: block; animation: leave .28s ease-in both; }
+  @keyframes enter { from { opacity: 0; transform: translateY(40px) rotateX(18deg) scale(.9); } }
+  @keyframes leave { to { opacity: 0; transform: translateY(-30px) rotateX(-14deg) scale(.94); } }
+  .shake { animation: shake .4s cubic-bezier(.36,.07,.19,.97) both !important; }
+  @keyframes shake { 20%,80% { transform: translateX(-3px) } 30%,50%,70% { transform: translateX(6px) } 40%,60% { transform: translateX(-6px) } }
+
+  .dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 16px; }
+  .dots i { width: 7px; height: 7px; border-radius: 9px; background: rgba(255,255,255,.18); transition: all .4s cubic-bezier(.2,1.6,.4,1); }
+  .dots i.on { width: 22px; background: linear-gradient(90deg, var(--acc), var(--acc2)); }
+
+  .emoji { font-size: 60px; line-height: 1; margin-bottom: 8px; display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(-6deg); } }
+  .pre { color: var(--muted); font-size: 15px; margin: 0 0 6px; }
+  h1 { font-size: 27px; line-height: 1.2; margin: 6px 0 12px; }
+  h2 { font-size: 23px; line-height: 1.25; margin: 4px 0 8px; }
+  .grad { background: linear-gradient(90deg, #c4b5fd, #67e8f9, #f9a8d4, #c4b5fd); background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: shine 6s linear infinite; }
+  @keyframes shine { to { background-position: 300% 0; } }
+  .word { display: inline-block; opacity: 0; transform: translateY(14px) scale(.8); animation: word .5s cubic-bezier(.2,1.6,.4,1) forwards; }
+  @keyframes word { to { opacity: 1; transform: none; } }
+  p { margin: 0 0 14px; color: var(--muted); }
+
+  .btns { display: flex; gap: 12px; justify-content: center; margin-top: 22px; min-height: 54px; }
+  button { font: inherit; border: 0; border-radius: 16px; padding: 14px 22px; cursor: pointer; color: #fff;
+    position: relative; overflow: hidden; transition: transform .25s cubic-bezier(.2,1.8,.4,1), box-shadow .3s; }
+  button:active { transform: scale(.92); }
+  .yes { background: linear-gradient(135deg, var(--acc), var(--acc2)); font-weight: 650; letter-spacing: .2px;
+    box-shadow: 0 10px 30px rgba(139,92,246,.5); animation: breathe 2.2s ease-in-out infinite; }
+  @keyframes breathe { 50% { box-shadow: 0 10px 44px rgba(34,211,238,.6); } }
+  .yes::after { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.35) 50%, transparent 70%);
+    transform: translateX(-120%); animation: sweep 3s ease-in-out infinite; }
+  @keyframes sweep { 60%, 100% { transform: translateX(120%); } }
+  .no { background: rgba(255,255,255,.1); border: 1px solid var(--line); transition: left .3s cubic-bezier(.2,1.6,.4,1), top .3s cubic-bezier(.2,1.6,.4,1), transform .3s; }
+  .no.free { position: fixed; z-index: 15; }
+  .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,.45); transform: scale(0); animation: rip .6s ease-out forwards; pointer-events: none; }
+  @keyframes rip { to { transform: scale(4); opacity: 0; } }
+  .hint { min-height: 22px; font-size: 14px; color: var(--muted); margin-top: 12px; }
+  .hint.pop { animation: enter .4s cubic-bezier(.2,1.6,.4,1); }
+
+  .fog { position: relative; border-radius: 20px; overflow: hidden; margin: 10px 0 4px; height: 170px;
+    border: 1px solid var(--line); }
+  .fog canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .fog .under { height: 100%; display: grid; place-items: center; font-size: 21px; font-weight: 650; padding: 0 14px; }
+
+  label { display: block; text-align: left; font-size: 14px; color: var(--muted); margin: 14px 0 6px; }
+  input, textarea { width: 100%; font: inherit; color: var(--text); background: rgba(255,255,255,.07);
+    border: 1px solid var(--line); border-radius: 13px; padding: 12px; color-scheme: dark; transition: border-color .2s, box-shadow .2s; }
+  input:focus, textarea:focus { outline: none; border-color: var(--acc2); box-shadow: 0 0 0 4px rgba(34,211,238,.15); }
+  textarea { resize: none; height: 66px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .chip { padding: 9px 14px; font-size: 15px; background: rgba(255,255,255,.08); border: 1px solid var(--line); }
+  .chip.sel, .act.sel { border-color: var(--acc2); background: rgba(34,211,238,.18); box-shadow: 0 0 0 3px rgba(34,211,238,.15), 0 8px 24px rgba(34,211,238,.2); }
+  .sel { animation: jelly .5s; }
+  @keyframes jelly { 30% { transform: scale(1.12, .9); } 50% { transform: scale(.94, 1.06); } 70% { transform: scale(1.03, .98); } }
+  .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .act { background: rgba(255,255,255,.06); border: 1px solid var(--line); padding: 14px 10px; font-size: 15px; line-height: 1.25; }
+  .acts .act { opacity: 0; animation: enter .5s cubic-bezier(.2,1.5,.4,1) forwards; }
+  .act b { display: block; font-size: 30px; margin-bottom: 6px; font-weight: 400; transition: transform .3s cubic-bezier(.2,1.8,.4,1); }
+  .act.sel b { transform: scale(1.25) rotate(-8deg); }
+  .act small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .summary { text-align: left; background: rgba(255,255,255,.06); border: 1px solid var(--line);
+    border-radius: 16px; padding: 14px 16px; margin: 14px 0; color: var(--text); }
+  .summary div { margin: 5px 0; opacity: 0; animation: enter .5s cubic-bezier(.2,1.5,.4,1) forwards; }
+  .col { flex-direction: column; }
+  .col button { width: 100%; }
+  .ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); animation: none; }
+  .err { color: #fb7185; font-size: 14px; min-height: 20px; margin-top: 8px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; animation-iteration-count: 1 !important; } }
+</style>
+</head>
+<body>
+<canvas id="sky" class="layer"></canvas>
+<div class="aurora"></div>
+<div class="eq" id="eq"></div>
+<canvas id="fx" class="layer"></canvas>
+
+<main><div class="wrap">
+  <!-- 0. Открытие: стереть туман -->
+  <section class="screen on" id="s0">
+    <div class="dots"></div>
+    <p class="pre">Тут кое-что для тебя</p>
+    <div class="fog">
+      <div class="under"><span class="grad">Привет, Мария ✨</span></div>
+      <canvas id="fogc"></canvas>
+    </div>
+    <div class="hint" id="fogHint">сотри туман пальцем 👆</div>
+  </section>
+
+  <!-- 1. Вопрос -->
+  <section class="screen" id="s1">
+    <div class="dots"></div>
+    <div class="emoji">🎧</div>
+    <p class="pre">Официальный запрос на редкий ресурс — твоё свободное время 😄</p>
+    <h1 class="split">Вырвешься со мной погулять по Минску?</h1>
+    <div class="btns">
+      <button class="yes" id="yesBtn">Вырвусь!</button>
+      <button class="no" id="noBtn">Совсем никак</button>
+    </div>
+    <div class="hint" id="noHint"></div>
+  </section>
+
+  <!-- 2. Подтверждение -->
+  <section class="screen" id="s2">
+    <div class="dots"></div>
+    <div class="emoji">🎉</div>
+    <h1 class="split">Отлично, бронь принята!</h1>
+    <p>Осталось подобрать время, чтобы не мешать логистике мирового масштаба 📦</p>
+    <div class="btns"><button class="yes" data-go="s3">Выбрать время</button></div>
+  </section>
+
+  <!-- 3. Дата и время -->
+  <section class="screen" id="s3">
+    <div class="dots"></div>
+    <h2 class="split">Когда у тебя окно между фурами? 🚚</h2>
+    <label for="date">День</label>
+    <input type="date" id="date">
+    <label>Время</label>
+    <div class="chips" id="slots">
+      <button class="chip" data-v="днём">☀️ днём</button>
+      <button class="chip" data-v="после работы">💼 после работы</button>
+      <button class="chip" data-v="вечером">🌙 вечером</button>
+      <button class="chip" data-v="exact">⏰ точное</button>
+    </div>
+    <input type="time" id="time" style="display:none;margin-top:10px">
+    <label for="own">Или напиши, как тебе удобнее</label>
+    <textarea id="own" placeholder="например: в выходные, ближе к вечеру"></textarea>
+    <div class="err" id="err3"></div>
+    <div class="btns"><button class="yes" id="toS4">Подходит</button></div>
+  </section>
+
+  <!-- 4. Активность -->
+  <section class="screen" id="s4">
+    <div class="dots"></div>
+    <h2 class="split">Как проведём время?</h2>
+    <p>Ты местная, я тут пару лет — выбирай ты</p>
+    <div class="acts" id="acts">
+      <button class="act" data-v="кофе и болтовня"><b>☕</b>Кофе и болтовня<small>если времени в обрез</small></button>
+      <button class="act" data-v="прогулка по твоим местам"><b>🚶</b>Прогулка<small>показываешь свои места</small></button>
+      <button class="act" data-v="посидеть где-нибудь вечером"><b>🍷</b>Посидеть вечером<small>где-нибудь уютно</small></button>
+      <button class="act" data-v="вместе на следующий рейв"><b>🎧</b>Следующий рейв<small>вместе на танцпол</small></button>
+      <button class="act" data-v="пластинки или музыкальный бар"><b>🎶</b>Музыкальный бар<small>или пластинки</small></button>
+      <button class="act" data-v="сюрприз от Михаила"><b>🤷</b>Удиви меня<small>доверяю твоему вкусу</small></button>
+    </div>
+    <div class="err" id="err4"></div>
+    <div class="btns"><button class="yes" id="toS5">Готово</button></div>
+  </section>
+
+  <!-- 5. Финал -->
+  <section class="screen" id="s5">
+    <div class="dots"></div>
+    <div class="emoji" id="finEmoji">📝</div>
+    <h1 class="split" id="finTitle">Всё верно?</h1>
+    <div class="summary" id="summary"></div>
+    <p id="finText">Если что-то не так — можно поправить</p>
+    <div class="err" id="err5"></div>
+    <div class="btns col" id="finBtns">
+      <button class="yes" id="confirm">Подтвердить</button>
+      <button class="ghost" id="edit">Изменить</button>
+    </div>
+  </section>
+</div></main>
+
+<script>
+// События анкеты уходят в топик ntfy; пересыльщик на станции читает его и шлёт Михаилу через бота.
+// Токена бота здесь нет и быть не должно — страница публичная.
+const NTFY_TOPIC = "vstrecha-6a50aeeea0ce";
+
+const $ = (id) => document.getElementById(id);
+const DPR = Math.min(devicePixelRatio || 1, 2);
+const ORDER = ["s0", "s1", "s2", "s3", "s4", "s5"];
+const state = { noTries: 0, date: "", slot: "", time: "", own: "", act: "" };
+const buzz = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
+
+function notify(msg) {
+  if (!NTFY_TOPIC) return;
+  // text/plain без своих заголовков — «простой» запрос, без CORS-preflight
+  fetch("https://ntfy.sh/" + NTFY_TOPIC, { method: "POST", body: msg }).catch(() => {});
+}
+notify("👀 Анкету открыли");
+
+/* ---------- Точки прогресса, разбивка заголовков на слова ---------- */
+document.querySelectorAll(".screen").forEach((s) => {
+  const i = ORDER.indexOf(s.id);
+  s.querySelector(".dots").innerHTML = ORDER.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("");
+});
+document.querySelectorAll(".split").forEach((h) => {
+  h.innerHTML = h.textContent.split(" ").map((w) => `<span class="word">${w}</span>`).join(" ");
+});
+function animateWords(screen) {
+  screen.querySelectorAll(".word").forEach((w, k) => {
+    w.style.animation = "none"; void w.offsetWidth;
+    w.style.animation = ""; w.style.animationDelay = 120 + k * 70 + "ms";
+  });
+}
+animateWords($("s0"));
+
+/* ---------- Переходы между экранами ---------- */
+let cur = "s0";
+function go(id) {
+  const from = $(cur), to = $(id);
+  from.classList.remove("on"); from.classList.add("out");
+  setTimeout(() => {
+    from.classList.remove("out");
+    to.classList.add("on"); animateWords(to);
+    if (id === "s4") to.querySelectorAll(".act").forEach((a, k) => a.style.animationDelay = 150 + k * 60 + "ms");
+    cur = id;
+  }, 260);
+}
+document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+function shake(el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); buzz([30, 40, 30]); }
+
+/* ---------- Эквалайзер ---------- */
+$("eq").innerHTML = Array.from({ length: 36 }, () =>
+  `<i style="animation-duration:${(.5 + Math.random() * .8).toFixed(2)}s;animation-delay:-${Math.random().toFixed(2)}s"></i>`).join("");
+function boost(ms) { document.body.classList.add("boost"); clearTimeout(boost.t); boost.t = setTimeout(() => document.body.classList.remove("boost"), ms); }
+
+/* ---------- Звёзды ---------- */
+(() => {
+  const c = $("sky"), x = c.getContext("2d");
+  let stars = [];
+  function size() {
+    c.width = innerWidth * DPR; c.height = innerHeight * DPR;
+    stars = Array.from({ length: 150 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height,
+      r: (Math.random() * 1.4 + .3) * DPR, p: Math.random() * 6.28, s: Math.random() * .02 + .005, v: Math.random() * .15 }));
+  }
+  size(); addEventListener("resize", size);
+  (function draw() {
+    x.clearRect(0, 0, c.width, c.height);
+    x.fillStyle = "#fff";
+    for (const s of stars) {
+      s.p += s.s; s.y -= s.v; if (s.y < 0) s.y = c.height;
+      x.globalAlpha = .3 + .7 * Math.abs(Math.sin(s.p));
+      x.beginPath(); x.arc(s.x, s.y, s.r, 0, 6.28); x.fill();
+    }
+    requestAnimationFrame(draw);
+  })();
+})();
+
+/* ---------- Частицы: искры, конфетти, след пальца ---------- */
+const fx = (() => {
+  const c = $("fx"), x = c.getContext("2d"), parts = [];
+  const COLORS = ["#a78bfa", "#22d3ee", "#f472b6", "#facc15", "#ffffff"];
+  function size() { c.width = innerWidth * DPR; c.height = innerHeight * DPR; }
+  size(); addEventListener("resize", size);
+  function add(p) { parts.push(Object.assign({ life: 1, rot: 0, vr: 0, g: .15, drag: .98 }, p)); }
+  function burst(px, py, n = 18, speed = 6, kind = "spark") {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.28, v = speed * (.4 + Math.random());
+      add({ x: px * DPR, y: py * DPR, vx: Math.cos(a) * v * DPR, vy: Math.sin(a) * v * DPR - 2 * DPR,
+        size: (kind === "spark" ? 2 + Math.random() * 3 : 5 + Math.random() * 6) * DPR,
+        color: COLORS[(Math.random() * COLORS.length) | 0], kind, vr: (Math.random() - .5) * .4,
+        decay: kind === "spark" ? .02 + Math.random() * .02 : .006 + Math.random() * .006 });
+    }
+  }
+  function confetti() {
+    for (let i = 0; i < 160; i++) {
+      const left = i % 2 === 0;
+      add({ x: (left ? 0 : innerWidth) * DPR, y: innerHeight * .75 * DPR,
+        vx: (left ? 1 : -1) * (6 + Math.random() * 10) * DPR, vy: -(10 + Math.random() * 12) * DPR,
+        size: (5 + Math.random() * 7) * DPR, color: COLORS[(Math.random() * COLORS.length) | 0],
+        kind: Math.random() < .25 ? "emoji" : "paper", ch: ["✨", "🎉", "💫", "🎧"][(Math.random() * 4) | 0],
+        vr: (Math.random() - .5) * .5, g: .32, drag: .985, decay: .004 + Math.random() * .004 });
+    }
+  }
+  function trail(px, py) {
+    add({ x: px * DPR, y: py * DPR, vx: (Math.random() - .5) * DPR, vy: (Math.random() - .5) * DPR, g: -.02,
+      size: (2 + Math.random() * 3) * DPR, color: COLORS[(Math.random() * 3) | 0], kind: "spark", decay: .035 });
+  }
+  (function tick() {
+    x.clearRect(0, 0, c.width, c.height);
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.vx *= p.drag; p.vy = p.vy * p.drag + p.g * DPR; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= p.decay;
+      if (p.life <= 0 || p.y > c.height + 50) { parts.splice(i, 1); continue; }
+      x.globalAlpha = Math.min(1, p.life * 1.5);
+      if (p.kind === "spark") {
+        x.fillStyle = p.color; x.shadowColor = p.color; x.shadowBlur = 12;
+        x.beginPath(); x.arc(p.x, p.y, p.size * p.life, 0, 6.28); x.fill(); x.shadowBlur = 0;
+      } else if (p.kind === "emoji") {
+        x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.font = `${p.size * 2.4}px sans-serif`;
+        x.fillText(p.ch, -p.size, p.size); x.restore();
+      } else {
+        x.save(); x.translate(p.x, p.y); x.rotate(p.rot); x.scale(1, Math.cos(p.rot * 3));
+        x.fillStyle = p.color; x.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2); x.restore();
+      }
+    }
+    requestAnimationFrame(tick);
+  })();
+  return { burst, confetti, trail };
+})();
+
+// Блёстки за пальцем и искры на любом нажатии кнопки
+let lastTrail = 0;
+addEventListener("pointermove", (e) => {
+  const now = performance.now();
+  if (now - lastTrail > 30) { fx.trail(e.clientX, e.clientY); lastTrail = now; }
+}, { passive: true });
+document.addEventListener("pointerdown", (e) => {
+  const b = e.target.closest("button");
+  if (!b || b.id === "noBtn") return;
+  const r = b.getBoundingClientRect(), rp = document.createElement("span"), d = Math.max(r.width, r.height);
+  rp.className = "ripple"; rp.style.width = rp.style.height = d + "px";
+  rp.style.left = e.clientX - r.left - d / 2 + "px"; rp.style.top = e.clientY - r.top - d / 2 + "px";
+  b.append(rp); setTimeout(() => rp.remove(), 650);
+  fx.burst(e.clientX, e.clientY, 12, 4); buzz(12);
+});
+
+/* ---------- Стереть туман ---------- */
+(() => {
+  const c = $("fogc"), x = c.getContext("2d");
+  let done = false, drawing = false, n = 0, last = null;
+  function init() {
+    const r = c.getBoundingClientRect();
+    c.width = r.width * DPR; c.height = r.height * DPR; x.scale(DPR, DPR);
+    const g = x.createLinearGradient(0, 0, r.width, r.height);
+    g.addColorStop(0, "#c4b5fd"); g.addColorStop(.5, "#a5f3fc"); g.addColorStop(1, "#f9a8d4");
+    x.fillStyle = g; x.fillRect(0, 0, r.width, r.height);
+    for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(255,255,255,${Math.random() * .25})`;
+      x.beginPath(); x.arc(Math.random() * r.width, Math.random() * r.height, Math.random() * 30, 0, 6.28); x.fill(); }
+    x.fillStyle = "rgba(30,15,60,.7)"; x.font = "650 19px sans-serif"; x.textAlign = "center";
+    x.fillText("✨ потри здесь ✨", r.width / 2, r.height / 2 + 6);
+    x.globalCompositeOperation = "destination-out"; x.lineCap = "round"; x.lineWidth = 46;
+  }
+  requestAnimationFrame(init);
+  function rub(e) {
+    if (!drawing || done) return;
+    const r = c.getBoundingClientRect(), p = { x: e.clientX - r.left, y: e.clientY - r.top };
+    x.beginPath(); x.moveTo((last || p).x, (last || p).y); x.lineTo(p.x, p.y); x.stroke(); last = p;
+    if (Math.random() < .5) fx.burst(e.clientX, e.clientY, 2, 2);
+    if (++n % 6 === 0) { buzz(5); check(); }
+  }
+  function check() {
+    const d = x.getImageData(0, 0, c.width, c.height).data;
+    let clear = 0, total = 0;
+    for (let i = 3; i < d.length; i += 4 * 16) { total++; if (d[i] === 0) clear++; }
+    if (clear / total > .5) reveal();
+  }
+  function reveal() {
+    if (done) return; done = true;
+    c.style.transition = "opacity .5s"; c.style.opacity = 0;
+    const r = c.getBoundingClientRect();
+    fx.burst(r.left + r.width / 2, r.top + r.height / 2, 50, 9); buzz([20, 30, 60]); boost(1200);
+    setTimeout(() => go("s1"), 900);
+  }
+  c.addEventListener("pointerdown", (e) => { drawing = true; last = null; c.setPointerCapture(e.pointerId); rub(e); });
+  c.addEventListener("pointermove", rub);
+  addEventListener("pointerup", () => { drawing = false; last = null; });
+  setTimeout(() => { if (done) return;
+    $("fogHint").innerHTML = 'сотри туман пальцем 👆 или <a href="#" id="skip" style="color:#67e8f9">просто нажми</a>';
+    $("skip").onclick = (e) => { e.preventDefault(); reveal(); }; }, 6000);
+})();
+
+/* ---------- Да / Нет ---------- */
+const noLines = ["Ой, кнопка устала 😅", "Она стесняется", "Логистика не сходится?", "Попробуй ещё разок 🙃",
+                 "Кнопка в отпуске 🏝", "Ладно, честно: тут только «да» 😄"];
+function runAway() {
+  const b = $("noBtn"), yes = $("yesBtn");
+  if (!b.classList.contains("free")) {
+    const r = b.getBoundingClientRect();
+    b.classList.add("free"); b.style.left = r.left + "px"; b.style.top = r.top + "px";
+  }
+  const w = b.offsetWidth, h = b.offsetHeight;
+  b.style.left = Math.random() * (innerWidth - w - 20) + 10 + "px";
+  b.style.top = Math.random() * (innerHeight - h - 20) + 10 + "px";
+  state.noTries++;
+  b.style.transform = `scale(${Math.max(.55, 1 - state.noTries * .08)}) rotate(${(Math.random() - .5) * 30}deg)`;
+  yes.style.transform = `scale(${Math.min(1.45, 1 + state.noTries * .08)})`;
+  const hint = $("noHint");
+  hint.textContent = noLines[Math.min(state.noTries - 1, noLines.length - 1)];
+  hint.classList.remove("pop"); void hint.offsetWidth; hint.classList.add("pop");
+  shake($("s1"));
+}
+$("noBtn").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") runAway(); });
+$("noBtn").addEventListener("pointerdown", (e) => { e.preventDefault(); runAway(); });
+$("noBtn").addEventListener("click", (e) => e.preventDefault());
+$("yesBtn").addEventListener("click", () => {
+  $("noBtn").style.display = "none";
+  fx.confetti(); buzz([40, 60, 40, 60, 120]); boost(2500);
+  notify("✅ Нажала «Вырвусь!»" + (state.noTries ? ` (до этого ловила «нет» ${state.noTries} раз)` : ""));
+  setTimeout(() => go("s2"), 500);
+});
+
+/* ---------- Дата и время ---------- */
+const d = new Date(), pad = (n) => String(n).padStart(2, "0");
+$("date").min = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+document.querySelectorAll("#slots .chip").forEach((ch) => ch.addEventListener("click", () => {
+  document.querySelectorAll("#slots .chip").forEach((o) => o.classList.remove("sel"));
+  ch.classList.add("sel");
+  state.slot = ch.dataset.v;
+  $("time").style.display = state.slot === "exact" ? "block" : "none";
+}));
+$("toS4").addEventListener("click", () => {
+  state.date = $("date").value; state.time = $("time").value; state.own = $("own").value.trim();
+  if (!state.date && !state.own) { $("err3").textContent = "Выбери день или напиши, когда удобно 🙂"; shake($("s3")); return; }
+  $("err3").textContent = ""; go("s4");
+});
+
+/* ---------- Активность ---------- */
+document.querySelectorAll(".act").forEach((a) => a.addEventListener("click", () => {
+  document.querySelectorAll(".act").forEach((o) => o.classList.remove("sel"));
+  a.classList.add("sel"); state.act = a.dataset.v;
+  const r = a.getBoundingClientRect(); fx.burst(r.left + r.width / 2, r.top + r.height / 3, 22, 6);
+}));
+
+function whenText() {
+  const parts = [];
+  if (state.date) parts.push(new Date(state.date + "T12:00").toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" }));
+  if (state.slot === "exact" && state.time) parts.push("в " + state.time);
+  else if (state.slot && state.slot !== "exact") parts.push(state.slot);
+  return parts.join(", ");
+}
+function answerText() {
+  const lines = ["Мой выбор 🙂"], w = whenText();
+  if (w) lines.push("Когда: " + w);
+  if (state.own) lines.push("Пожелание по времени: " + state.own);
+  lines.push("Что делаем: " + state.act);
+  return lines.join("\n");
+}
+
+$("toS5").addEventListener("click", () => {
+  if (!state.act) { $("err4").textContent = "Выбери вариант — даже «удиви меня» подойдёт 😉"; shake($("s4")); return; }
+  $("err4").textContent = "";
+  const w = whenText(), sum = $("summary");
+  sum.innerHTML = "";
+  const rows = [];
+  if (w) rows.push("📅 " + w);
+  if (state.own) rows.push("💬 " + state.own);
+  rows.push("✨ " + state.act);
+  rows.forEach((t, k) => { const el = document.createElement("div"); el.textContent = t; el.style.animationDelay = 500 + k * 150 + "ms"; sum.append(el); });
+  go("s5");
+});
+
+/* ---------- Подтверждение: ответ уходит Михаилу через бота ---------- */
+$("edit").addEventListener("click", () => go("s3"));
+$("confirm").addEventListener("click", async () => {
+  const btn = $("confirm");
+  btn.disabled = true; btn.textContent = "Отправляю…"; $("err5").textContent = "";
+  try {
+    const r = await fetch("https://ntfy.sh/" + NTFY_TOPIC, { method: "POST", body: "📬 Ответ:\n" + answerText() });
+    if (!r.ok) throw new Error(r.status);
+  } catch {
+    btn.disabled = false; btn.textContent = "Подтвердить";
+    $("err5").textContent = "Не отправилось 😕 Проверь интернет и нажми ещё раз";
+    shake($("s5")); return;
+  }
+  $("finBtns").remove();
+  $("finEmoji").textContent = "🙌";
+  $("finTitle").innerHTML = '<span class="word">Договорились!</span>'; animateWords($("s5"));
+  $("finText").textContent = "Напишу ближе к делу, а если планы поплывут — спокойно переносим";
+  fx.confetti(); buzz([40, 60, 120]); boost(2500);
+});
+</script>
+</body>
+</html>
