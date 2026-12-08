@@ -98,13 +98,14 @@
   @keyframes jelly { 30% { transform: scale(1.12, .9); } 50% { transform: scale(.94, 1.06); } 70% { transform: scale(1.03, .98); } }
   .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
   .act { background: rgba(255,255,255,.06); border: 1px solid var(--line); padding: 14px 10px; font-size: 15px; line-height: 1.25; }
-  .acts .act { opacity: 0; animation: enter .5s cubic-bezier(.2,1.5,.4,1) forwards; }
+  /* backwards, а не opacity:0 + forwards: иначе анимация .sel (jelly) снимает enter, и выбранная карточка пропадает */
+  .acts .act { animation: enter .5s cubic-bezier(.2,1.5,.4,1) backwards; }
   .act b { display: block; font-size: 30px; margin-bottom: 6px; font-weight: 400; transition: transform .3s cubic-bezier(.2,1.8,.4,1); }
   .act.sel b { transform: scale(1.25) rotate(-8deg); }
   .act small { display: block; color: var(--muted); font-size: 12px; margin-top: 4px; }
   .summary { text-align: left; background: rgba(255,255,255,.06); border: 1px solid var(--line);
     border-radius: 16px; padding: 14px 16px; margin: 14px 0; color: var(--text); }
-  .summary div { margin: 5px 0; opacity: 0; animation: enter .5s cubic-bezier(.2,1.5,.4,1) forwards; }
+  .summary div { margin: 5px 0; animation: enter .5s cubic-bezier(.2,1.5,.4,1) backwards; }
   .col { flex-direction: column; }
   .col button { width: 100%; }
   .ghost { background: transparent; border: 1px solid var(--line); color: var(--muted); animation: none; }
@@ -134,11 +135,11 @@
   <section class="screen" id="s1">
     <div class="dots"></div>
     <div class="emoji">🎧</div>
-    <p class="pre">Официальный запрос на редкий ресурс — твоё свободное время 😄</p>
-    <h1 class="split">Вырвешься со мной погулять по Минску?</h1>
+    <p class="pre">Ты говорила, что свободное время — это что-то на богатом 😄</p>
+    <h1 class="split">Может, всё-таки выкроим пару часов и погуляем по Минску?</h1>
     <div class="btns">
-      <button class="yes" id="yesBtn">Вырвусь!</button>
-      <button class="no" id="noBtn">Совсем никак</button>
+      <button class="yes" id="yesBtn">Давай!</button>
+      <button class="no" id="noBtn">Не в этот раз</button>
     </div>
     <div class="hint" id="noHint"></div>
   </section>
@@ -147,15 +148,15 @@
   <section class="screen" id="s2">
     <div class="dots"></div>
     <div class="emoji">🎉</div>
-    <h1 class="split">Отлично, бронь принята!</h1>
-    <p>Осталось подобрать время, чтобы не мешать логистике мирового масштаба 📦</p>
+    <h1 class="split">Ура, договорились!</h1>
+    <p>Осталось выбрать, когда тебе удобно. Подстроюсь под твой график 🙂</p>
     <div class="btns"><button class="yes" data-go="s3">Выбрать время</button></div>
   </section>
 
   <!-- 3. Дата и время -->
   <section class="screen" id="s3">
     <div class="dots"></div>
-    <h2 class="split">Когда у тебя окно между фурами? 🚚</h2>
+    <h2 class="split">Когда тебе удобно?</h2>
     <label for="date">День</label>
     <input type="date" id="date">
     <label>Время</label>
@@ -167,7 +168,7 @@
     </div>
     <input type="time" id="time" style="display:none;margin-top:10px">
     <label for="own">Или напиши, как тебе удобнее</label>
-    <textarea id="own" placeholder="например: в выходные, ближе к вечеру"></textarea>
+    <textarea id="own" placeholder="например: в субботу после обеда"></textarea>
     <div class="err" id="err3"></div>
     <div class="btns"><button class="yes" id="toS4">Подходит</button></div>
   </section>
@@ -175,15 +176,15 @@
   <!-- 4. Активность -->
   <section class="screen" id="s4">
     <div class="dots"></div>
-    <h2 class="split">Как проведём время?</h2>
-    <p>Ты местная, я тут пару лет — выбирай ты</p>
+    <h2 class="split">Чем займёмся?</h2>
+    <p>Ты местная — тебе и выбирать 😉</p>
     <div class="acts" id="acts">
-      <button class="act" data-v="кофе и болтовня"><b>☕</b>Кофе и болтовня<small>если времени в обрез</small></button>
-      <button class="act" data-v="прогулка по твоим местам"><b>🚶</b>Прогулка<small>показываешь свои места</small></button>
+      <button class="act" data-v="кофе"><b>☕</b>Кофе<small>если времени совсем мало</small></button>
+      <button class="act" data-v="прогулка по её любимым местам"><b>🚶</b>Прогулка<small>покажешь свои любимые места</small></button>
       <button class="act" data-v="посидеть где-нибудь вечером"><b>🍷</b>Посидеть вечером<small>где-нибудь уютно</small></button>
-      <button class="act" data-v="вместе на следующий рейв"><b>🎧</b>Следующий рейв<small>вместе на танцпол</small></button>
-      <button class="act" data-v="пластинки или музыкальный бар"><b>🎶</b>Музыкальный бар<small>или пластинки</small></button>
-      <button class="act" data-v="сюрприз от Михаила"><b>🤷</b>Удиви меня<small>доверяю твоему вкусу</small></button>
+      <button class="act" data-v="сходить вместе на рейв"><b>🎧</b>Рейв<small>следующий интересный сет</small></button>
+      <button class="act" data-v="музыкальный бар"><b>🎶</b>Музыкальный бар<small>с хорошей музыкой</small></button>
+      <button class="act" data-v="на выбор Михаила"><b>🎲</b>Удиви меня<small>доверяю твоему вкусу</small></button>
     </div>
     <div class="err" id="err4"></div>
     <div class="btns"><button class="yes" id="toS5">Готово</button></div>
@@ -395,8 +396,8 @@ document.addEventListener("pointerdown", (e) => {
 })();
 
 /* ---------- Да / Нет ---------- */
-const noLines = ["Ой, кнопка устала 😅", "Она стесняется", "Логистика не сходится?", "Попробуй ещё разок 🙃",
-                 "Кнопка в отпуске 🏝", "Ладно, честно: тут только «да» 😄"];
+const noLines = ["Ой, кнопка убежала 😅", "Кажется, она против", "Ещё разок? 🙃", "Она явно стесняется",
+                 "Ладно, честно: тут только «да» 😄"];
 function runAway() {
   const b = $("noBtn"), yes = $("yesBtn");
   if (!b.classList.contains("free")) {
@@ -420,7 +421,7 @@ $("noBtn").addEventListener("click", (e) => e.preventDefault());
 $("yesBtn").addEventListener("click", () => {
   $("noBtn").style.display = "none";
   fx.confetti(); buzz([40, 60, 40, 60, 120]); boost(2500);
-  notify("✅ Нажала «Вырвусь!»" + (state.noTries ? ` (до этого ловила «нет» ${state.noTries} раз)` : ""));
+  notify("✅ Нажала «Давай!»" + (state.noTries ? ` (до этого ловила «нет» ${state.noTries} раз)` : ""));
   setTimeout(() => go("s2"), 500);
 });
 
@@ -454,15 +455,15 @@ function whenText() {
   return parts.join(", ");
 }
 function answerText() {
-  const lines = ["Мой выбор 🙂"], w = whenText();
+  const lines = ["Её выбор:"], w = whenText();
   if (w) lines.push("Когда: " + w);
-  if (state.own) lines.push("Пожелание по времени: " + state.own);
+  if (state.own) lines.push("Про время: " + state.own);
   lines.push("Что делаем: " + state.act);
   return lines.join("\n");
 }
 
 $("toS5").addEventListener("click", () => {
-  if (!state.act) { $("err4").textContent = "Выбери вариант — даже «удиви меня» подойдёт 😉"; shake($("s4")); return; }
+  if (!state.act) { $("err4").textContent = "Выбери что-нибудь — хоть «удиви меня» 😉"; shake($("s4")); return; }
   $("err4").textContent = "";
   const w = whenText(), sum = $("summary");
   sum.innerHTML = "";
@@ -489,8 +490,8 @@ $("confirm").addEventListener("click", async () => {
   }
   $("finBtns").remove();
   $("finEmoji").textContent = "🙌";
-  $("finTitle").innerHTML = '<span class="word">Договорились!</span>'; animateWords($("s5"));
-  $("finText").textContent = "Напишу ближе к делу, а если планы поплывут — спокойно переносим";
+  $("finTitle").innerHTML = '<span class="word">До встречи!</span>'; animateWords($("s5"));
+  $("finText").textContent = "Спишемся ближе к делу. Если планы поменяются — не страшно, перенесём 🙂";
   fx.confetti(); buzz([40, 60, 120]); boost(2500);
 });
 </script>
