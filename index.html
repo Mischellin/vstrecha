@@ -642,7 +642,7 @@
         </div>
         <div class="choice-grid" data-group="time">
           <button type="button" class="choice-chip">Днём</button>
-          <button type="button" class="choice-chip selected">После работы</button>
+          <button type="button" class="choice-chip">После работы</button>
           <button type="button" class="choice-chip">Вечером</button>
         </div>
         <input type="text" class="text-input" id="customTime" placeholder="Или напиши, как удобнее">
@@ -659,7 +659,7 @@
         <p class="step-sub">Ты местная — тебе и выбирать 😉</p>
         <div class="choice-grid tile-grid" data-group="activity">
           <button type="button" class="choice-chip choice-tile" data-v="Кофе"><span class="tile-emoji">☕</span>Кофе<small>если времени совсем мало</small></button>
-          <button type="button" class="choice-chip choice-tile selected" data-v="Прогулка"><span class="tile-emoji">🚶</span>Прогулка<small>покажешь свои любимые места</small></button>
+          <button type="button" class="choice-chip choice-tile" data-v="Прогулка"><span class="tile-emoji">🚶</span>Прогулка<small>покажешь свои любимые места</small></button>
           <button type="button" class="choice-chip choice-tile" data-v="Посидеть вечером"><span class="tile-emoji">🍷</span>Посидеть вечером<small>где-нибудь уютно</small></button>
           <button type="button" class="choice-chip choice-tile" data-v="Рейв"><span class="tile-emoji">🎧</span>Рейв<small>следующий интересный сет</small></button>
           <button type="button" class="choice-chip choice-tile" data-v="Музыкальный бар"><span class="tile-emoji">🎶</span>Музыкальный бар<small>с хорошей музыкой</small></button>
@@ -668,6 +668,7 @@
         <div class="step-actions">
           <button type="button" class="pill-btn pill-yes" id="toStep4">Дальше</button>
         </div>
+        <p class="dodge-note" id="planError" aria-live="polite"></p>
       </div>
 
       <!-- STEP 4: Confirm -->
@@ -813,7 +814,8 @@
         if (dateInput.value) {
           parts.push(new Date(dateInput.value + 'T12:00').toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' }));
         }
-        parts.push(document.querySelector('[data-group="time"] .selected').textContent);
+        const time = document.querySelector('[data-group="time"] .selected');  // время — по желанию
+        if (time) parts.push(time.textContent);
         const custom = document.getElementById('customTime').value.trim();
         if (custom) parts.push(custom);
         return parts.join(', ');
@@ -830,6 +832,13 @@
 
       document.getElementById('toStep4').addEventListener('click', function () {
         const sel = document.querySelector('[data-group="activity"] .selected');
+        const planError = document.getElementById('planError');
+        if (!sel) {
+          planError.textContent = 'Выбери что-нибудь — хоть «удиви меня» 😉';
+          planError.classList.add('visible');
+          return;
+        }
+        planError.classList.remove('visible');
         document.getElementById('sumWhen').textContent = whenText();
         document.getElementById('sumPlan').textContent = sel.dataset.v || sel.textContent;
         showScreen('step4');
